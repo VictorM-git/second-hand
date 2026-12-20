@@ -16,22 +16,30 @@ export default function useReceivedRequests() {
     return () => { active = false; };
   }, []);
 
-  const run = async (id, action) => {
+  // Con quiet, el error lo muestra la ventana de confirmación y no la lista.
+  const run = async (id, action, { quiet = false } = {}) => {
     setBusyId(id);
     setError(null);
     try {
       await action();
+      return null;
     } catch (err) {
-      setError(err.message);
+      if (!quiet) setError(err.message);
+      return err.message;
     } finally {
       setBusyId(null);
     }
   };
 
-  const respond = (id, status) => run(id, async () => {
+  const respond = (id, status, options) => run(id, async () => {
     const updated = await respondToRequest(id, status);
-    setItems((list) => list.map((r) => (r.id === id ? updated : r)));
-  });
+    setItems((list) => list.map((r) => {
+      if (r.id === id) return updated;
+      // Al entregar, la API rechaza las demás pendientes; aquí se refleja sin recargar.
+      if (status === 'Entregada' && r.itemId === updated.itemId && r.status === 'Pendiente') return { ...r, status: 'Rechazada' };
+      return r;
+    }));
+  }, options);
 
   const remove = (id) => run(id, async () => {
     await deleteReceivedRequest(id);

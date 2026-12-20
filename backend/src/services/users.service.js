@@ -49,6 +49,24 @@ export async function updateMe(user, body = {}) {
   return serializeMe(user, await getUserStats(user.id));
 }
 
+export async function deactivateMe(user, body = {}) {
+  const password = String(body.password ?? '');
+  throwIfErrors({
+    status: body.status === 'Inactivo' ? '' : 'Para dar de baja tu cuenta envía el estado "Inactivo".',
+    password: password ? '' : 'Escribe tu contraseña para confirmar.',
+  });
+  if (user.email === ADMIN_EMAIL) {
+    throw new HttpError(403, 'La cuenta principal del administrador no se puede dar de baja.');
+  }
+  if (!(await user.checkPassword(password))) {
+    throw new HttpError(400, 'La contraseña no es correcta.', { password: 'La contraseña no es correcta.' });
+  }
+
+  user.status = 'Inactivo';
+  await user.save();
+}
+
+// Con email busca una sola cuenta; con limit trae las más recientes.
 export async function listUsers(query = {}) {
   const limit = Number.parseInt(query.limit, 10);
   const filter = query.email === undefined ? {} : { email: String(query.email).trim().toLowerCase() };
@@ -60,6 +78,7 @@ export async function listUsers(query = {}) {
   return users.map((user) => serializeUserForAdmin(user, publications.get(user.id)));
 }
 
+// Desde el panel nadie cambia su propia cuenta ni la del administrador principal.
 async function findManageableUser(id, actor, messages) {
   const user = await User.findById(String(id));
   if (!user) throw new HttpError(404, 'No encontramos al usuario.');

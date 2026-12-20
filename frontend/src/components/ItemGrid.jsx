@@ -1,6 +1,7 @@
 import ItemCard from './ItemCard.jsx';
 import useRecentItems from '../hooks/useRecentItems.js';
 
+// Los cuatro artículos más recientes. Sin sesión, la tarjeta lleva a crear la cuenta.
 export default function ItemGrid() {
   const { items, loading, error } = useRecentItems();
 
@@ -17,7 +18,7 @@ export default function ItemGrid() {
 
         <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
           {items.map((item) => (
-            <div className="col" key={item.id}><ItemCard item={item} /></div>
+            <div className="col" key={item.id}><ItemCard item={item} to="/registro" /></div>
           ))}
         </div>
       </div>

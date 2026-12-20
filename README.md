@@ -1,279 +1,171 @@
-# Second Hand — Proyecto Full Stack con React y Express
+<p align="center">
+  <a href="https://second-hand-zeta-two.vercel.app"><img src="docs/readme/banner.svg" width="100%" alt="Second Hand. Lo que ya no usas, alguien lo está buscando. Donaciones e intercambios entre personas de Bogotá, sin dinero de por medio."></a>
+</p>
 
-Plataforma web para **publicar, explorar y solicitar artículos de segunda mano**. Los usuarios publican artículos, los demás los solicitan y el dueño acepta o rechaza cada solicitud. Un administrador gestiona usuarios y categorías.
+<p align="center">
+  <a href="https://second-hand-zeta-two.vercel.app"><img src="docs/readme/insignias/produccion.svg" height="20" alt="Sitio en vivo, en Vercel"></a>
+  <a href="https://react.dev"><img src="docs/readme/insignias/react.svg" height="20" alt="React 18"></a>
+  <a href="https://nodejs.org"><img src="docs/readme/insignias/node.svg" height="20" alt="Node.js 20.19 o superior"></a>
+  <a href="https://expressjs.com"><img src="docs/readme/insignias/express.svg" height="20" alt="Express 5"></a>
+  <a href="https://mongoosejs.com"><img src="docs/readme/insignias/mongodb.svg" height="20" alt="MongoDB con Mongoose 9"></a>
+  <a href=".github/workflows/revision.yml"><img src="docs/readme/insignias/revision.svg" height="20" alt="Revisión en GitHub Actions"></a>
+  <a href="LICENSE"><img src="docs/readme/insignias/licencia.svg" height="20" alt="Licencia: todos los derechos reservados"></a>
+</p>
 
-```
-INTERFAZ → REACT + VITE → API REST → EXPRESS → ROUTES → CONTROLLERS → SERVICES → MODELOS (MONGOOSE) → MONGODB ATLAS
-```
+Second Hand es una aplicación web para donar e intercambiar artículos de segunda mano entre personas de Bogotá, como ropa, libros, tecnología o juegos. Quien tiene algo que ya no usa lo publica con fotos; quien lo necesita lo pide en donación o propone un intercambio, y el dueño decide. No se maneja dinero.
 
----
+Está hecha con React y Vite en el frontend, y con Node.js, Express y MongoDB en la API. Todo se publica junto en Vercel: [second-hand-zeta-two.vercel.app](https://second-hand-zeta-two.vercel.app).
 
-## Tabla de contenido
+## Demo
 
-1. [Tecnologías](#1-tecnologías)
-2. [Requisitos](#2-requisitos)
-3. [Instalación](#3-instalación)
-4. [Configuración y variables de entorno](#4-configuración-y-variables-de-entorno)
-5. [Ejecución](#5-ejecución)
-6. [Endpoints de la API](#6-endpoints-de-la-api)
-7. [Estructura del proyecto](#7-estructura-del-proyecto)
-8. [Pruebas](#8-pruebas)
-9. [Despliegue en Vercel](#9-despliegue-en-vercel)
+<img src="docs/readme/demo.gif" width="100%" alt="Recorrido por Second Hand. Ana entra con su cuenta, busca «maquina de esc» sin tilde, revisa las dos fotos de una máquina de escribir Remington y la pide en donación con un mensaje. Camilo, el dueño, recibe la solicitud, confirma que la acepta y el artículo pasa a «En proceso». Al final, Ana ve el correo y el teléfono de Camilo para coordinar la entrega.">
 
----
+<table>
+  <tr>
+    <td width="50%"><img src="docs/readme/publicar.png" alt="Publicar un artículo: formulario con título, categoría, estado, descripción y localidad, y cuatro fotos de camisetas de fútbol de un máximo de cinco, la primera marcada como portada."></td>
+    <td width="50%"><img src="docs/readme/panel.png" alt="Panel de administración, sección Usuarios: buscador, filtros por estado y rol, campo para dar permisos de administrador por correo y una tabla de cuentas con botones para inactivar o reactivar."></td>
+  </tr>
+  <tr>
+    <td align="center">Publicar con fotos</td>
+    <td align="center">Panel de administración</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/readme/movil.png" alt="Tres pantallas en el celular: Explorar con sus filtros, el detalle de un control de Xbox con sus fotos y las solicitudes recibidas con botones para aceptar o rechazar."></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">En el celular</td>
+  </tr>
+</table>
 
-## 1. Tecnologías
+La demo se grabó con la aplicación en funcionamiento y los datos de ejemplo del repositorio. Las cuentas son de prueba; las fotos son de artículos reales.
 
-| Capa | Tecnología | Para qué |
-|------|-----------|----------|
-| Frontend | React 18 | Interfaz basada en componentes |
-| | React Router 6 | Navegación entre páginas |
-| | Bootstrap 5 | Estilos y componentes visuales |
-| | Vite 5 | Servidor de desarrollo y compilación |
-| Backend | Node.js ≥ 20.19 | Entorno de ejecución |
-| | Express 5 | Servidor HTTP y rutas |
-| | jsonwebtoken · bcrypt | Autenticación con JWT y contraseñas cifradas |
-| | cors · swagger-ui-express | CORS y documentación de la API |
-| Persistencia | MongoDB Atlas | Base de datos en la nube |
-| | Mongoose 9 | Esquemas, validaciones y consultas a MongoDB |
+## Qué hace
 
-## 2. Requisitos
+<img src="docs/readme/funciones.svg" width="100%" alt="Lo que se puede hacer. Explorar y buscar: encuentra con o sin tildes y filtra por categoría, estado y localidad. Publicar con fotos: de 1 a 5 imágenes JPG o PNG; eliges la portada y se reducen antes de subirlas. Donación o intercambio: pides el artículo sin pagar o propones a cambio uno tuyo que esté disponible. Responder solicitudes: el dueño acepta o rechaza, y puede deshacerlo antes de la entrega. Contacto protegido: el correo y el teléfono del dueño solo aparecen cuando acepta la solicitud. Recuperar la contraseña: un enlace por correo que vence en una hora y sirve una sola vez. Cuenta propia: perfil con foto, contacto y localidad; se puede dar de baja en cualquier momento. Administración: panel con cifras, control de cuentas y permisos, y categorías editables. El recorrido de un artículo: Disponible, En proceso y Entregado.">
 
-- **Node.js 20.19 o superior** → `node -v`
-- **npm 10 o superior** → `npm -v`
-- Un editor (recomendado **Visual Studio Code**) y un navegador moderno.
-- *(Opcional)* La extensión REST Client o Thunder Client para probar la API.
+No hay chat ni notificaciones: cuando el dueño acepta, las dos personas coordinan la entrega por fuera, con los datos de contacto.
 
-## 3. Instalación
+## Tecnologías
+
+<p>
+  <img src="https://skillicons.dev/icons?i=react,vite,bootstrap,js,nodejs,express,mongodb,vercel,githubactions" alt="React, Vite, Bootstrap, JavaScript, Node.js, Express, MongoDB, Vercel y GitHub Actions">
+</p>
+
+| Capa | Qué usa |
+| --- | --- |
+| Interfaz | React 18, React Router 6 y Vite 5. Bootstrap 5 como base y estilos propios con variables de CSS. |
+| Tipografía | Bricolage Grotesque en los títulos e Instrument Sans en el texto. |
+| API | Node.js y Express 5, con rutas, controladores y servicios separados. 28 operaciones documentadas con Swagger. |
+| Datos | MongoDB con Mongoose 9. |
+| Cuentas | Sesión con JWT, contraseñas cifradas con bcrypt y dos roles: usuario y administrador. |
+| Correo | Nodemailer, para recuperar la contraseña. |
+| Despliegue | Vercel: la interfaz como sitio estático y la API como una sola función. |
+| Pruebas | 16 pruebas de la API sobre un MongoDB temporal, con el ejecutor de pruebas de Node.js. |
+
+## Instalación y uso
+
+Hacen falta [Node.js](https://nodejs.org) 20.19 o superior y una base de MongoDB: puede ser [local](https://www.mongodb.com/try/download/community) o un clúster gratuito de [Atlas](https://cloud.mongodb.com).
 
 ```bash
-# 1. Entra en la carpeta del proyecto
-cd "Second Hand"
-
-# 2. Dependencias del backend
-cd backend
-npm install
-
-# 3. Dependencias del frontend
-cd ../frontend
-npm install
-```
-
-## 4. Configuración y variables de entorno
-
-Cada proyecto lee **su propio** archivo `.env`. Crea las copias a partir de las plantillas:
-
-```bash
-# macOS / Linux / Git Bash
+git clone https://github.com/anca53100/Second-Hand.git
+cd Second-Hand
+npm --prefix backend ci
+npm --prefix frontend ci
 cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-
-# Windows PowerShell
-Copy-Item backend\.env.example backend\.env
-Copy-Item frontend\.env.example frontend\.env
 ```
 
-### `backend/.env`
+En `backend/.env` se revisan dos valores:
 
-| Variable | Obligatoria | Valor por defecto | Descripción |
-|----------|:-----------:|-------------------|-------------|
-| `PORT` | No | `3000` | Puerto de la API |
-| `MONGODB_URI` | **Sí** | — | Cadena de conexión de MongoDB Atlas (Database → Connect → Drivers) |
-| `MONGODB_DB` | No | `secondhand` | Nombre de la base de datos dentro del clúster |
-| `JWT_SECRET` | **Sí** | — | Clave para firmar los tokens JWT |
-| `JWT_EXPIRES_IN` | No | `1d` | Duración de los tokens |
-| `CORS_ORIGIN` | No | `http://localhost:5173` | Origen(es) del frontend autorizados, separados por coma. Solo hace falta en local |
-| `SEED_ADMIN_PASSWORD` | No | `Admin12345` | Contraseña de la cuenta principal del administrador (`admin@secondhand.com`). En producción usa una propia y segura |
-| `SEED_USER_PASSWORD` | No | `Usuario12345` | Contraseña de las cuentas de prueba que crea `npm run seed` |
-| `DNS_SERVERS` | No | — | Solo si al arrancar sale `querySrv ECONNREFUSED` (pasa en algunos Windows): `8.8.8.8,1.1.1.1` |
-| `SMTP_HOST` · `SMTP_PORT` | No | `smtp.gmail.com` · `465` | Servidor de correo para recuperar contraseñas |
-| `SMTP_USER` · `SMTP_PASS` | No | — | Cuenta y contraseña de aplicación del correo (ver abajo). Sin ellas, en local el correo se muestra en la consola |
-| `MAIL_FROM` | No | `Second Hand <SMTP_USER>` | Remitente que ve la persona |
-| `APP_URL` | No | `CORS_ORIGIN` en local · dominio del proyecto en Vercel | Dirección del frontend para el enlace del correo |
+- `MONGODB_URI`: ya trae la dirección de una base local. Para usar Atlas, pon ahí tu cadena de conexión.
+- `JWT_SECRET`: cambia el texto de ejemplo por uno largo y aleatorio.
 
-### Configurar MongoDB Atlas
+Lo demás puede quedar como está. El correo es opcional: sin configurarlo, el enlace para recuperar la contraseña aparece en la terminal. Cada variable está explicada en [Configuración](docs/TECNICO.md#configuración).
 
-1. Crea un clúster gratuito (M0) en [cloud.mongodb.com](https://cloud.mongodb.com).
-2. **Database Access** → crea un usuario de base de datos con contraseña.
-3. **Network Access** → agrega tu IP (o `0.0.0.0/0` solo para pruebas).
-4. **Database → Connect → Drivers** → copia la cadena `mongodb+srv://…`, reemplaza `<db_password>` y pégala en `MONGODB_URI`.
-
-La primera vez que arranca la API con la base vacía, crea la cuenta del administrador (`admin@secondhand.com`) y las categorías base: Libros, Útiles escolares, Ropa y Muebles. Las cuentas, los artículos y las solicitudes se crean desde la app.
-
-- `npm run seed` **borra** la base y carga datos de prueba (usuarios, artículos y solicitudes).
-- `npm run reset` **borra** la base y la deja solo con el administrador y las categorías base.
-
-No uses ninguno de los dos contra la base de producción.
-
-### Correo para recuperar contraseñas (Gmail)
-
-Usa una cuenta de Gmail del proyecto, no la personal:
-
-1. Activa la verificación en dos pasos de esa cuenta.
-2. Crea una contraseña de aplicación en [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords).
-3. Pon el correo en `SMTP_USER` y esa contraseña de 16 letras en `SMTP_PASS`, y reinicia el backend.
-
-El enlace del correo vence en 1 hora y sirve una sola vez. La contraseña de `admin@secondhand.com` no se recupera por correo: es el valor de `SEED_ADMIN_PASSWORD`.
-
-### `frontend/.env`
-
-| Variable | Obligatoria | Valor por defecto | Descripción |
-|----------|:-----------:|-------------------|-------------|
-| `VITE_API_URL` | No | `http://localhost:3000/api` en local · `/api` desplegado | URL base de la API. En Vercel no se configura |
-
-> **Seguridad:** los archivos `.env` están en `.gitignore` y **nunca** deben subirse al repositorio. Las variables `VITE_*` terminan en el navegador, así que son públicas: no pongas secretos en ellas.
-
-## 5. Ejecución
-
-Necesitas **dos terminales**.
+Carga los datos de ejemplo. **Este comando borra todo lo que haya en la base**, así que no lo uses con una que tenga datos reales:
 
 ```bash
-# Terminal 1 — API
-cd backend
-npm run dev          # http://localhost:3000/api  ·  Swagger en http://localhost:3000/api/docs
-
-# Terminal 2 — Interfaz
-cd frontend
-npm run dev          # http://localhost:5173
+npm --prefix backend run seed
 ```
 
-Abre **http://localhost:5173**.
+Después, en dos terminales:
 
-### Cuentas de prueba
-
-| Rol | Correo | Contraseña |
-|-----|--------|------------|
-| Administrador | `admin@secondhand.com` | valor de `SEED_ADMIN_PASSWORD` |
-| Usuario (solo después de `npm run seed`) | `ana@correo.com` | valor de `SEED_USER_PASSWORD` |
-
-El administrador también usa la tienda (publica y pide artículos) y, desde **Usuarios**, puede inactivar cuentas y dar o quitar permisos de administrador a otras cuentas escribiendo su correo.
-
-### Scripts disponibles
-
-| Proyecto | Script | Qué hace |
-|----------|--------|----------|
-| backend | `npm run dev` | Inicia la API con recarga automática (`node --watch`) |
-| backend | `npm start` | Inicia la API |
-| backend | `npm run seed` | Borra la base y carga los datos de prueba |
-| backend | `npm run reset` | Borra la base y deja solo el administrador y las categorías base |
-| frontend | `npm run dev` | Servidor de desarrollo de Vite |
-| frontend | `npm run build` | Genera la versión de producción en `dist/` |
-| frontend | `npm run preview` | Sirve la versión de producción |
-
-## 6. Endpoints de la API
-
-URL base: `http://localhost:3000/api` · Documentación interactiva: `http://localhost:3000/api/docs`
-
-| Método | Ruta | Descripción | Acceso |
-|--------|------|-------------|--------|
-| GET | `/health` | Estado de la API | Público |
-| POST | `/auth/register` | Crea una cuenta | Público |
-| POST | `/auth/login` | Inicia sesión y devuelve el token | Público |
-| POST | `/auth/forgot-password` | Envía al correo el enlace para restablecer la contraseña | Público |
-| POST | `/auth/reset-password` | Guarda la contraseña nueva con el código del enlace | Público |
-| GET | `/users/me` | Perfil del usuario actual | Autenticado |
-| PUT | `/users/me` | Actualiza el perfil | Autenticado |
-| GET | `/users` | Lista las cuentas (`?email=` busca una) | Admin |
-| PATCH | `/users/:id/status` | Activa o inactiva una cuenta | Admin |
-| PATCH | `/users/:id/role` | Da o quita permisos de administrador | Admin |
-| GET | `/items` | Lista y filtra artículos | Público |
-| GET | `/items/mine` | Mis publicaciones | Autenticado |
-| GET | `/items/:id` | Detalle de un artículo | Público |
-| POST | `/items` | Publica un artículo | Autenticado |
-| PUT | `/items/:id` | Edita un artículo propio | Autenticado |
-| PATCH | `/items/:id/status` | Cambia el estado de un artículo propio | Autenticado |
-| GET | `/requests` | Mis solicitudes | Autenticado |
-| POST | `/requests` | Solicita un artículo | Autenticado |
-| GET | `/requests/received` | Solicitudes recibidas | Autenticado |
-| GET | `/requests/:id` | Detalle de una solicitud | Autenticado |
-| PATCH | `/requests/:id` | Acepta o rechaza una solicitud | Autenticado |
-| DELETE | `/requests/:id` | Elimina una solicitud recibida | Autenticado |
-| GET | `/categories` | Lista las categorías | Público |
-| POST | `/categories` | Crea una categoría | Admin |
-| PUT | `/categories/:id` | Edita una categoría | Admin |
-| PATCH | `/categories/:id/status` | Activa o desactiva una categoría | Admin |
-| GET | `/admin/stats` | Estadísticas del panel | Admin |
-
-Las rutas protegidas requieren el encabezado `Authorization: Bearer <token>`. **Admin** son las cuentas con rol de administrador. Una cuenta inactiva no puede iniciar sesión y sus artículos dejan de mostrarse.
-
-## 7. Estructura del proyecto
-
-```
-Second-Hand/
-├── backend/
-│   ├── pruebas/
-│   │   └── api.http                 # Pruebas para REST Client (VS Code)
-│   ├── src/
-│   │   ├── config/env.js            # Lee y valida las variables de entorno
-│   │   ├── config/db.js             # Conexión a MongoDB
-│   │   ├── controllers/             # items.controller.js… (reciben la petición y responden)
-│   │   ├── data/initial.js          # Administrador y categorías base (base vacía y npm run reset)
-│   │   ├── data/seed.js             # Datos de prueba (npm run seed)
-│   │   ├── docs/openapi.js          # Documentación Swagger
-│   │   ├── middlewares/             # auth (JWT y roles), errors, logger
-│   │   ├── models/                  # Esquemas de Mongoose (User, Item, Category, Request)
-│   │   ├── scripts/                 # npm run seed y npm run reset
-│   │   ├── routes/                  # items.routes.js… (una ruta por recurso)
-│   │   ├── services/                # items.service.js… (reglas de negocio y validaciones)
-│   │   ├── utils/                   # HttpError, fechas, serializadores, envío de correos…
-│   │   ├── constants.js
-│   │   ├── app.js                   # Configuración de Express
-│   │   └── server.js                # Punto de entrada
-│   ├── .env.example
-│   └── package.json
-├── frontend/
-│   ├── public/images/               # Imágenes de los artículos
-│   ├── src/
-│   │   ├── assets/                  # Logos
-│   │   ├── components/              # Componentes reutilizables por sección
-│   │   ├── context/AuthContext.jsx  # Sesión del usuario
-│   │   ├── data/                    # Listas fijas (localidades, estados del artículo)
-│   │   ├── hooks/                   # Hooks personalizados
-│   │   ├── pages/                   # Una página por ruta
-│   │   ├── services/                # Llamadas a la API (api.js: fetch + token JWT)
-│   │   ├── styles/                  # CSS global y por sección
-│   │   ├── utils/                   # Formato, imágenes, validaciones
-│   │   ├── App.jsx · main.jsx
-│   ├── .env.example
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-├── api/index.js                     # La API como función de Vercel
-├── .vscode/extensions.json          # Extensiones recomendadas
-├── .env.example                     # Referencia de todas las variables
-├── .gitignore
-├── package.json
-├── vercel.json                      # Despliegue único: frontend + API
-└── README.md
+```bash
+npm --prefix backend run dev    # API en http://localhost:3000/api
 ```
 
-## 8. Pruebas
+```bash
+npm --prefix frontend run dev   # sitio en http://localhost:5173
+```
 
-Con la API encendida:
+Abre http://localhost:5173 y entra con una de las cuentas de ejemplo:
 
-- **REST Client (VS Code):** abre `backend/pruebas/api.http` y pulsa *Send Request* sobre cada petición.
-- **Swagger:** abre `http://localhost:3000/api/docs` y prueba cada endpoint desde el navegador.
-- **curl:**
-  ```bash
-  curl http://localhost:3000/api/health
-  curl -X POST http://localhost:3000/api/auth/login \
-    -H "Content-Type: application/json" \
-    -d '{"email":"admin@secondhand.com","password":"Admin12345"}'
-  ```
+| Cuenta | Correo | Contraseña |
+| --- | --- | --- |
+| Usuaria | `ana@correo.com` | `Usuario12345` |
+| Administrador | `admin@secondhand.com` | `Admin12345` |
 
-## 9. Despliegue en Vercel
+Son las contraseñas de `backend/.env.example`. Si vas a publicar el proyecto, cámbialas antes de cargar los datos.
 
-El frontend y la API se despliegan juntos en **un solo proyecto** de Vercel. `vercel.json` instala las dependencias de `backend/` y `frontend/`, compila el frontend y envía `/api/*` a la API (`api/index.js`). Desplegado queda:
+| Comando | Qué hace |
+| --- | --- |
+| `npm --prefix backend run dev` | Inicia la API y la reinicia con cada cambio. |
+| `npm --prefix backend start` | Inicia la API sin recarga. |
+| `npm --prefix backend test` | Corre las pruebas. La primera vez descarga un MongoDB temporal; no toca tu base. |
+| `npm --prefix backend run seed` | Borra la base y carga los datos de ejemplo. |
+| `npm --prefix backend run reset` | Borra la base y deja solo el administrador y cuatro categorías. |
+| `npm --prefix frontend run dev` | Inicia el sitio en modo de desarrollo. |
+| `npm --prefix frontend run build` | Compila el sitio en `frontend/dist/`. |
+| `npm --prefix frontend run preview` | Sirve la versión compilada. |
 
-- `/` → la aplicación
-- `/api` → la API
-- `/api/docs` → Swagger
+## Estructura
 
-Pasos:
+```
+backend/
+  src/
+    config/        variables de entorno y conexión a MongoDB
+    routes/        rutas de la API, una por recurso
+    controllers/   reciben la petición y responden
+    services/      reglas de negocio y validaciones
+    models/        esquemas de Mongoose
+    middlewares/   sesión, roles, errores y registro de peticiones
+    docs/          descripción de la API para Swagger
+    data/          datos iniciales y de ejemplo
+    scripts/       comandos seed y reset
+    utils/         correo, fechas, textos y formato de las respuestas
+  pruebas/         pruebas automáticas y peticiones de ejemplo (api.http)
+frontend/
+  public/          favicon y fotos de los artículos de ejemplo
+  src/
+    pages/         una página por ruta
+    components/    componentes, agrupados por sección
+    hooks/         estado y carga de datos
+    services/      llamadas a la API
+    context/       sesión
+    data/          localidades y estados
+    styles/        variables y estilos
+    utils/         formato, validaciones e imágenes
+api/index.js       entrada de la API en Vercel
+vercel.json        compilación y rutas del despliegue
+docs/              documentación técnica, licencias e imágenes de este README
+.github/workflows/ revisión en GitHub Actions
+```
 
-1. En Vercel, **Add New → Project** e importa este repositorio. Deja la carpeta raíz del repositorio como *Root Directory*.
-2. En **Settings → Environment Variables** agrega `MONGODB_URI`, `MONGODB_DB`, `JWT_SECRET` y, para recuperar contraseñas, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASS`. `CORS_ORIGIN` y `VITE_API_URL` no hacen falta: todo va en el mismo dominio.
-3. En MongoDB Atlas, **Network Access → Add IP Address → `0.0.0.0/0`**, porque Vercel no tiene una IP fija.
-4. **Deploy**.
+## Documentación técnica
 
-La cuenta del administrador y las categorías base las crea el backend al arrancar en local (`npm run dev`) con una base vacía. Si la base de Atlas es nueva, arranca el backend en local una vez contra ella antes de usar el despliegue.
+[docs/TECNICO.md](docs/TECNICO.md) explica la arquitectura, las cuentas, los estados de artículos y solicitudes, las operaciones de la API, la configuración, el despliegue en Vercel, las pruebas y lo que falta.
+
+## Autor
+
+Victor Díaz · [victikordiaz.dev](https://victikordiaz.dev) · [github.com/victikor-diaz](https://github.com/victikor-diaz)
+
+## Licencia
+
+Todos los derechos reservados. El código está publicado para leerlo como muestra de trabajo; copiarlo, modificarlo o usarlo requiere permiso escrito. El nombre Second Hand, el logo, las fotos y la identidad visual tampoco están licenciados. Ver [LICENSE](LICENSE).
+
+Créditos de terceros:
+
+- [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), de The Bricolage Grotesque Project Authors, con licencia SIL OFL 1.1.
+- [Instrument Sans](https://github.com/Instrument/instrument-sans), de The Instrument Sans Project Authors, con licencia SIL OFL 1.1.
+- [Bootstrap](https://getbootstrap.com), de The Bootstrap Authors, con licencia MIT.
+- Iconos de [Lucide](https://lucide.dev), con licencia ISC; los que vienen de Feather, con licencia MIT.
+- Logos de las insignias de [Simple Icons](https://simpleicons.org), con licencia CC0.

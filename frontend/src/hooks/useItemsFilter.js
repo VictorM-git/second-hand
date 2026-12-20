@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { normalize } from '../utils/format.js';
 
-export const PAGE_SIZE = 8;
+export const PAGE_SIZE = 9;
 const INITIAL_FILTERS = { category: 'Todos', conditions: [], location: '' };
 
+// Filtra, ordena y pagina en el navegador. La búsqueda va en la dirección (?q=).
 export default function useItemsFilter(items = []) {
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get('q') ?? '';

@@ -1,3 +1,4 @@
+// Especificación que muestra Swagger en /api/docs. Se escribe a mano: hay que actualizarla con cada ruta.
 import {
   CATEGORY_STATUS, CONDITIONS, ITEM_STATUS, LOCALITIES, REQUEST_STATUS, REQUEST_TYPES, ROLES, USER_STATUS,
 } from '../constants.js';
@@ -17,6 +18,7 @@ const idParam = (description, example) => ({
 const AUTH = [{ bearerAuth: [] }];
 const OPTIONAL_AUTH = [{}, { bearerAuth: [] }];
 
+// Imagen de 1×1 para probar las rutas que reciben fotos.
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const USER_EXAMPLE = {
@@ -29,23 +31,24 @@ const USER_EXAMPLE = {
   photo: null,
   instagram: '',
   role: 'user',
+  isMainAdmin: false,
   status: 'Activo',
   memberSince: '2026-07-01',
-  stats: { publications: 5, requests: 3 },
+  stats: { publications: 3, requests: 3 },
 };
 
 const ITEM_EXAMPLE = {
   id: '1',
-  title: 'Cálculo de una variable, Stewart',
-  category: 'Libros',
-  condition: 'Usado',
+  title: 'Control inalámbrico de Xbox',
+  category: 'Tecnología',
+  condition: 'Como nuevo',
   location: 'Chapinero',
   description: [
-    'Séptima edición, en español. Tiene subrayados a lápiz en los primeros tres capítulos y la pasta está completa.',
-    'El libro está en buen estado general. Ideal para estudiantes de ingeniería o ciencias exactas.',
+    'Control inalámbrico de Xbox en color blanco. Todos los botones y las palancas responden bien.',
+    'Lo entrego porque ya no tengo la consola. Funciona también en un computador con Bluetooth.',
   ],
-  images: ['/images/items/calculo.jpg', '/images/items/calculo-2.jpg'],
-  image: '/images/items/calculo.jpg',
+  images: ['/images/items/control.jpg', '/images/items/control-2.jpg'],
+  image: '/images/items/control.jpg',
   status: 'Disponible',
   createdAt: '2026-11-07T09:30:00-05:00',
   owner: { id: 'o1', name: 'Víctor Díaz', location: 'Chapinero, Bogotá', photo: null },
@@ -54,16 +57,16 @@ const ITEM_EXAMPLE = {
 
 const MY_REQUEST_EXAMPLE = {
   id: '2',
-  itemId: '7',
-  title: 'Física universitaria, Sears Zemansky',
-  image: '/images/items/item-7.jpg',
+  itemId: '6',
+  title: 'Camiseta de Real Cartagena',
+  image: '/images/items/camiseta-cartagena.jpg',
   type: 'Intercambio',
   counterpart: 'Daniela León',
   date: '2026-11-04',
   status: 'Aceptada',
   note: 'Tu solicitud fue aceptada. Contacta al miembro para coordinar la entrega.',
-  message: 'Te puedo dar mi set de lápices de dibujo técnico, están nuevos.',
-  offeredTitle: 'Set de lápices de dibujo técnico',
+  message: 'Te puedo dar mi camiseta de Colombia, está como nueva.',
+  offeredTitle: 'Camiseta de Colombia, 100 años',
   acceptedAt: '2026-11-06',
   contact: {
     name: 'Daniela León',
@@ -79,17 +82,17 @@ const MY_REQUEST_EXAMPLE = {
 const RECEIVED_EXAMPLE = {
   id: 'rr1',
   itemId: 'm1',
-  itemTitle: 'Cálculo de una variable, Stewart',
-  itemImage: '/images/items/calculo.jpg',
+  itemTitle: 'Camiseta de Colombia, 100 años',
+  itemImage: '/images/items/camiseta-colombia.jpg',
   requester: { id: 'u1', name: 'Laura Pérez', photo: null },
   type: 'Donación',
   offeredTitle: null,
   status: 'Pendiente',
-  message: 'Lo necesito para el curso de este semestre, puedo recogerlo cuando te sirva.',
+  message: 'Me gustaría tenerla para ver los partidos, puedo recogerla cuando te sirva.',
   date: '2026-09-06',
 };
 
-const CATEGORY_EXAMPLE = { id: 'c1', name: 'Libros', status: 'Activa', articleCount: 5 };
+const CATEGORY_EXAMPLE = { id: 'c1', name: 'Tecnología', status: 'Activa', articleCount: 4 };
 const ADMIN_USER_EXAMPLE = {
   id: 'u3', name: 'Sara Mora', email: 'sara@correo.com',
   location: 'Usaquén', publications: 0, role: 'user', isMainAdmin: false, status: 'Activo', registeredAt: '2026-09-03',
@@ -149,6 +152,7 @@ const schemas = {
       photo: { type: 'string', nullable: true, description: 'Foto de perfil como data URL (JPG o PNG)' },
       instagram: { type: 'string' },
       role: { type: 'string', enum: ROLES },
+      isMainAdmin: { type: 'boolean', description: 'true solo en admin@secondhand.com, que no se puede dar de baja' },
       status: { type: 'string', enum: USER_STATUS },
       memberSince: { type: 'string', format: 'date', description: 'Fecha de registro (AAAA-MM-DD)' },
       stats: ref('Stats'),
@@ -191,6 +195,14 @@ const schemas = {
       bio: { type: 'string', maxLength: 300 },
       instagram: { type: 'string', maxLength: 50 },
       photo: { type: 'string', nullable: true, description: 'Data URL JPG/PNG de máximo 1 MB. null quita la foto.' },
+    },
+  },
+  DeactivateInput: {
+    type: 'object',
+    required: ['status', 'password'],
+    properties: {
+      status: { type: 'string', enum: ['Inactivo'] },
+      password: { type: 'string', description: 'Contraseña actual, para confirmar la baja' },
     },
   },
   AdminUser: {
@@ -267,7 +279,7 @@ const schemas = {
   },
   ItemInput: {
     type: 'object',
-    required: ['title', 'category', 'condition', 'description', 'location', 'photo'],
+    required: ['title', 'category', 'condition', 'description', 'location', 'photos'],
     properties: {
       title: { type: 'string', maxLength: 80 },
       category: { type: 'string', description: 'Nombre de una categoría activa' },
@@ -278,9 +290,12 @@ const schemas = {
         description: 'Mínimo 20 caracteres. Los párrafos se separan con una línea en blanco (también acepta un arreglo de párrafos).',
       },
       location: { type: 'string', enum: LOCALITIES },
-      photo: {
-        type: 'string',
-        description: 'Data URL JPG/PNG de máximo 5 MB. Al editar, enviar la URL de la imagen actual la conserva.',
+      photos: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 5,
+        items: { type: 'string' },
+        description: 'De 1 a 5 fotos; la primera es la portada. Cada foto nueva es un data URL JPG/PNG de máximo 5 MB. Al editar, enviar la URL de una imagen actual la conserva y omitirla la quita.',
       },
     },
   },
@@ -314,11 +329,12 @@ const schemas = {
       counterpart: { type: 'string', description: 'Nombre del dueño del artículo' },
       date: { type: 'string', format: 'date' },
       status: { type: 'string', enum: REQUEST_STATUS },
+      cancelledBy: { type: 'string', enum: ['requester', 'owner'], nullable: true, description: 'Quién canceló, si status = Cancelada' },
       note: { type: 'string', description: 'Texto de ayuda según el estado' },
       message: { type: 'string' },
       offeredTitle: { type: 'string', nullable: true, description: 'En intercambios: título del artículo ofrecido' },
-      acceptedAt: { type: 'string', format: 'date', description: 'Solo si status = Aceptada' },
-      contact: ref('Contact'),
+      acceptedAt: { type: 'string', format: 'date', description: 'Solo si status = Aceptada o Entregada' },
+      contact: { ...ref('Contact'), description: 'Solo si status = Aceptada o Entregada' },
     },
   },
   RequestInput: {
@@ -346,6 +362,7 @@ const schemas = {
       type: { type: 'string', enum: REQUEST_TYPES },
       offeredTitle: { type: 'string', nullable: true },
       status: { type: 'string', enum: REQUEST_STATUS },
+      cancelledBy: { type: 'string', enum: ['requester', 'owner'], nullable: true, description: 'Quién canceló, si status = Cancelada' },
       message: { type: 'string' },
       date: { type: 'string', format: 'date' },
     },
@@ -357,7 +374,8 @@ const schemas = {
       status: {
         type: 'string',
         enum: REQUEST_STATUS,
-        description: 'Pendiente → Aceptada o Rechazada. "Pendiente" deshace una aceptada o rechazada.',
+        description: 'Dueño del artículo: Pendiente → Aceptada o Rechazada; Aceptada → Entregada, Cancelada o Pendiente '
+          + '(deshacer); Rechazada → Pendiente (deshacer). Quien pidió: Pendiente o Aceptada → Cancelada.',
       },
     },
   },
@@ -504,6 +522,23 @@ const paths = {
       responses: { 200: ok('Perfil actualizado', ref('User')), ...errors(400, 401, 403) },
     },
   },
+  '/users/me/status': {
+    patch: {
+      tags: ['Usuarios'],
+      summary: 'Dar de baja mi cuenta',
+      description: 'La cuenta queda "Inactivo": no puede iniciar sesión y sus publicaciones dejan de mostrarse. '
+        + 'Pide la contraseña actual. Un administrador puede reactivarla. La cuenta principal del administrador no se puede dar de baja.',
+      security: AUTH,
+      requestBody: body(ref('DeactivateInput'), { status: 'Inactivo', password: 'Usuario12345' }),
+      responses: {
+        204: { description: 'Cuenta dada de baja' },
+        400: errorResponse('Falta la contraseña o no es correcta', {
+          message: 'La contraseña no es correcta.', errors: { password: 'La contraseña no es correcta.' },
+        }),
+        ...errors(401, 403),
+      },
+    },
+  },
   '/users': {
     get: {
       tags: ['Usuarios'],
@@ -561,7 +596,7 @@ const paths = {
         + 'El total sin paginar va en el encabezado **X-Total-Count**.',
       security: OPTIONAL_AUTH,
       parameters: [
-        { name: 'q', in: 'query', description: 'Busca en título y descripción (sin importar tildes)', schema: { type: 'string' }, example: 'calculo' },
+        { name: 'q', in: 'query', description: 'Busca en título y descripción (sin importar tildes)', schema: { type: 'string' }, example: 'maquina' },
         { name: 'category', in: 'query', description: 'Nombre de la categoría', schema: { type: 'string' } },
         {
           name: 'condition', in: 'query', description: 'Uno o varios estados',
@@ -592,7 +627,7 @@ const paths = {
         condition: 'Como nuevo',
         description: 'Diccionario de bolsillo, casi sin uso.\n\nIdeal para el curso de inglés.',
         location: 'Chapinero',
-        photo: PNG,
+        photos: [PNG],
       }),
       responses: { 201: ok('Artículo publicado', ref('Item')), ...errors(400, 401, 403) },
     },
@@ -622,12 +657,12 @@ const paths = {
       security: AUTH,
       parameters: [idParam('Id del artículo (m1 es de Ana en los datos de prueba)', 'm1')],
       requestBody: body(ref('ItemInput'), {
-        title: 'Cálculo de una variable, Stewart (7.ª edición)',
-        category: 'Libros',
-        condition: 'Usado',
+        title: 'Camiseta de Colombia, 100 años (talla M)',
+        category: 'Ropa',
+        condition: 'Como nuevo',
         description: 'Artículo en buen estado, listo para entregar a quien lo necesite.',
         location: 'Chapinero',
-        photo: '/images/items/calculo.jpg',
+        photos: ['/images/items/camiseta-colombia.jpg', PNG],
       }),
       responses: { 200: ok('Artículo actualizado', ref('Item')), ...errors(400, 401, 403, 404, 409) },
     },
@@ -648,7 +683,7 @@ const paths = {
     get: {
       tags: ['Solicitudes'],
       summary: 'Mis solicitudes',
-      description: 'Solicitudes que hizo el usuario con sesión. Las aceptadas incluyen los datos de contacto del dueño.',
+      description: 'Solicitudes que hizo el usuario con sesión. Las aceptadas y entregadas incluyen los datos de contacto del dueño.',
       security: AUTH,
       responses: { 200: ok('Mis solicitudes', arrayOf('MyRequest'), [MY_REQUEST_EXAMPLE]), ...errors(401, 403) },
     },
@@ -664,16 +699,16 @@ const paths = {
           value: {
             itemId: '3',
             type: 'Donación',
-            message: 'Hola, me serviría mucho para mis clases de estadística.',
+            message: 'Hola, me gustaría mucho para escribir cartas. La cuidaría bien.',
           },
         },
         intercambio: {
-          summary: 'Intercambio (Ana ofrece su chaqueta)',
+          summary: 'Intercambio (Ana ofrece su camiseta)',
           value: {
-            itemId: '8',
+            itemId: '2',
             type: 'Intercambio',
-            offeredItemId: 'm4',
-            message: 'Te ofrezco mi chaqueta impermeable a cambio del libro.',
+            offeredItemId: 'm1',
+            message: 'Te ofrezco mi camiseta de Colombia a cambio del ajedrez.',
           },
         },
       }),
@@ -699,20 +734,29 @@ const paths = {
     },
     patch: {
       tags: ['Solicitudes'],
-      summary: 'Responder una solicitud recibida',
-      description: 'Solo el dueño del artículo. Aceptar pasa la publicación a "En proceso" (solo si está "Disponible"); '
-        + 'deshacer una aceptada (status "Pendiente") la devuelve a "Disponible".',
+      summary: 'Cambiar el estado de una solicitud',
+      description: 'El dueño del artículo acepta, rechaza, marca como entregada o cancela; quien pidió solo puede cancelar. '
+        + 'Aceptar pasa la publicación a "En proceso" (solo si está "Disponible"). Deshacer o cancelar una aceptada la devuelve a '
+        + '"Disponible". Entregar la pasa a "Entregado" y rechaza las demás solicitudes pendientes de ese artículo. '
+        + 'Responde como ReceivedRequest al dueño y como MyRequest a quien pidió.',
       security: AUTH,
-      parameters: [idParam('Id de la solicitud recibida', 'rr1')],
-      requestBody: body(ref('RequestStatusInput'), { status: 'Aceptada' }),
-      responses: { 200: ok('Solicitud actualizada', ref('ReceivedRequest')), ...errors(400, 401, 403, 404, 409) },
+      parameters: [idParam('Id de la solicitud', 'rr1')],
+      requestBody: bodyExamples(ref('RequestStatusInput'), {
+        aceptar: { summary: 'Dueño: aceptar', value: { status: 'Aceptada' } },
+        entregar: { summary: 'Dueño: marcar como entregada', value: { status: 'Entregada' } },
+        cancelar: { summary: 'Dueño o quien pidió: cancelar', value: { status: 'Cancelada' } },
+      }),
+      responses: {
+        200: { description: 'Solicitud actualizada', content: json({ oneOf: [ref('ReceivedRequest'), ref('MyRequest')] }) },
+        ...errors(400, 401, 403, 404, 409),
+      },
     },
     delete: {
       tags: ['Solicitudes'],
-      summary: 'Eliminar una solicitud recibida rechazada',
-      description: 'La quita de mi lista de recibidas. Quien la hizo la sigue viendo como "Rechazada".',
+      summary: 'Eliminar una solicitud recibida rechazada o cancelada',
+      description: 'La quita de mi lista de recibidas. Quien la hizo la sigue viendo con su estado.',
       security: AUTH,
-      parameters: [idParam('Id de la solicitud recibida (rechazada)', 'rr2')],
+      parameters: [idParam('Id de la solicitud recibida (rechazada o cancelada)', 'rr2')],
       responses: { 204: { description: 'Eliminada' }, ...errors(401, 403, 404, 409) },
     },
   },
@@ -740,7 +784,7 @@ const paths = {
       description: 'El nuevo nombre se refleja en todos los artículos de la categoría.',
       security: AUTH,
       parameters: [idParam('Id de la categoría', 'c4')],
-      requestBody: body(ref('CategoryInput'), { name: 'Muebles y decoración' }),
+      requestBody: body(ref('CategoryInput'), { name: 'Libros y revistas' }),
       responses: { 200: ok('Categoría actualizada', ref('Category')), ...errors(400, 401, 403, 404, 409) },
     },
   },
